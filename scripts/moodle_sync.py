@@ -47,6 +47,9 @@ MATERIALS_DIR = os.path.join(STUDY_DIR, "materials")
 RAG_URL = os.environ.get("RAG_URL", "http://127.0.0.1:8100")
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20MiB — תקרת ה-RAG
 DOWNLOAD_DELAY = 0.25             # נימוסיות מול השרת
+
+# סוגי קבצים שה-RAG יודע לעבד (כל השאר נשמרים מקומית בלי הזרקה)
+RAG_SUPPORTED_EXTS = {".pdf", ".txt", ".md", ".html", ".htm", ".docx", ".pptx"}
 HTTP_TIMEOUT = 60
 
 PRACTICE_HINTS = ["תרגול", "תרגיל", "exercise", "tutorial", "workshop", "seminar", "סמינר"]
@@ -443,16 +446,23 @@ def sync(base, token, dry_run=False):
                         # קובץ כבר קיים באותו גודל — דילוג על הורדה חוזרת (חיוני להתאקלמות אחרי הפסקה)
                         cached = os.path.exists(dest) and (not fsize or os.path.getsize(dest) == fsize)
                         if cached or download(base, token, furl, dest):
-                            st = rag_ingest(
-                                {"course_id": shortname, "course_name": cname,
-                                 "category": sec_category,
-                                 "document_id": f"moodle-cm{cmid}-s{c.get('sortorder', fidx)}",
-                                 "filename": sanitize_filename(fname)},
-                                file_path=dest,
-                            )
-                            report["ingest_stats"][st.split(":")[0]] = (
-                                report["ingest_stats"].get(st.split(":")[0], 0) + 1
-                            )
+                            # RAG תומך רק ב-TXT/MD/HTML/PDF/DOCX/PPTX — קבצים אחרים נשמרים מקומית בלבד
+                            ext = os.path.splitext(fname)[1].lower()
+                            if ext not in RAG_SUPPORTED_EXTS:
+                                report["ingest_stats"]["unsupported"] = (
+                                    report["ingest_stats"].get("unsupported", 0) + 1
+                                )
+                            else:
+                                st = rag_ingest(
+                                    {"course_id": shortname, "course_name": cname,
+                                     "category": sec_category,
+                                     "document_id": f"moodle-cm{cmid}-s{c.get('sortorder', fidx)}",
+                                     "filename": sanitize_filename(fname)},
+                                    file_path=dest,
+                                )
+                                report["ingest_stats"][st.split(":")[0]] = (
+                                    report["ingest_stats"].get(st.split(":")[0], 0) + 1
+                                )
                         else:
                             report["ingest_stats"]["failed"] += 1
                             report["errors"].append(f"download failed: {shortname}/{fname}")
