@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to courses.json. Add each tracked course with its Moodle numeric id, shortname (used as RAG course_id) and display name. Find ids/shortnames via core_enrol_get_users_courses.",
+  "courses": [
+    { "id": 00000, "shortname": "000000000000000", "name": "Example Course S 1" }
+  ]
+}

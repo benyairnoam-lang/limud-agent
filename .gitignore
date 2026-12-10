@@ -1,0 +1,18 @@
+# Secrets — NEVER commit
+.env
+
+# Private data — course materials are copyrighted by BGU/lecturers. Never publish.
+materials/
+assignments/
+state/
+logs/
+
+# Generated artifacts
+*.pdf
+__pycache__/
+*.pyc
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
