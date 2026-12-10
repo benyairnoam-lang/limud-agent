@@ -93,9 +93,24 @@ python3 scripts/telegram_setup.py
 
 ## Screenshots
 
-> 📸 _Telegram alert + assignment guide PDF on the phone; RAG query answering from course material; daily check log._
->
-> Place images in `docs/screenshots/` and reference them here.
+<p align="center">
+  <img src="docs/screenshots/telegram-demo.gif" alt="Live demo: Telegram alert, mission sheet and approach guide on the phone" width="360">
+</p>
+
+<p align="center"><i>Daily alert on the phone — open the mission sheet, read the approach guide. No laptop required.</i></p>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/telegram-alert.png" alt="Telegram deadline alert" width="100%"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/mission-sheet.png" alt="Assignment mission sheet PDF" width="100%"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/approach-guide.png" alt="Assignment approach guide PDF" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Alert</b> — course, deadline, days left</sub></td>
+    <td align="center"><sub><b>Mission sheet</b> — submission facts from Moodle metadata</sub></td>
+    <td align="center"><sub><b>Approach guide</b> — plan &amp; cited course material, never a solution</sub></td>
+  </tr>
+</table>
 
 ## Tech stack
 
