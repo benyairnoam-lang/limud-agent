@@ -161,7 +161,17 @@ def rag_ingest(base_fields, file_path=None, text=None, filename=None):
         if v is not None:
             add_field(k, str(v))
 
-    if file_path:
+    if text is not None:
+        # ה-RAG מגביל multipart ל-5 שדות + קובץ אחד — טקסט נשלח כ-JSON
+        payload = {k: v for k, v in base_fields.items() if v is not None}
+        payload["text"] = text
+        payload.setdefault("filename", filename or "document.txt")
+        req = urllib.request.Request(
+            RAG_URL + "/ingest",
+            data=json.dumps(payload, ensure_ascii=False).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+    else:
         fname = os.path.basename(file_path)
         with open(file_path, "rb") as f:
             content = f.read()
@@ -171,17 +181,14 @@ def rag_ingest(base_fields, file_path=None, text=None, filename=None):
         )
         body.extend(content)
         body.extend(b"\r\n")
-    elif text is not None:
-        add_field("text", text)
-        add_field("filename", filename or "document.txt")
 
-    body.extend(f"--{boundary}--\r\n".encode())
+        body.extend(f"--{boundary}--\r\n".encode())
 
-    req = urllib.request.Request(
-        RAG_URL + "/ingest",
-        data=bytes(body),
-        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
-    )
+        req = urllib.request.Request(
+            RAG_URL + "/ingest",
+            data=bytes(body),
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
             resp = json.load(r)
