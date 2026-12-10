@@ -415,7 +415,20 @@ def sync(base, token, dry_run=False):
                         furl = c.get("fileurl")
                         fsize = c.get("filesize") or 0
                         fp = f"{c.get('timemodified')}|{fsize}"
-                        skey = f"{cmid}#s{c.get('sortorder', fidx)}"
+                        skey_base = f"{cmid}#s{c.get('sortorder', fidx)}"
+                        # משאב עם כמה קבצים — לכולם אותה סדרה, ולכן מזהה יחיד לכל קובץ.
+                        # הקובץ שכבר מוחזק במצב תחת המזהה הישן שומר עליו (בלי כפילות ב-RAG),
+                        # השאר מקבלים סיומת -f<index>.
+                        owner = state["modules"].get(skey_base)
+                        is_owner = (len(file_items) > 1 and owner is not None
+                                   and owner.get("kind") == "file"
+                                   and sanitize_filename(fname) == owner.get("filename"))
+                        if len(file_items) > 1 and not is_owner:
+                            skey = f"{skey_base}#f{fidx}"
+                            doc_suffix = f"-f{fidx}"
+                        else:
+                            skey = skey_base
+                            doc_suffix = ""
                         prev = state["modules"].get(skey)
                         materials_index[shortname]["items"].append({
                             "id": cmid, "name": mname, "modname": modname,
@@ -463,13 +476,16 @@ def sync(base, token, dry_run=False):
                                 st = rag_ingest(
                                     {"course_id": shortname, "course_name": cname,
                                      "category": sec_category,
-                                     "document_id": f"moodle-cm{cmid}-s{c.get('sortorder', fidx)}",
+                                     "document_id": f"moodle-cm{cmid}-s{c.get('sortorder', fidx)}{doc_suffix}",
                                      "filename": sanitize_filename(fname)},
                                     file_path=dest,
                                 )
                                 report["ingest_stats"][st.split(":")[0]] = (
                                     report["ingest_stats"].get(st.split(":")[0], 0) + 1
                                 )
+                                if st.startswith("failed"):
+                                    report["errors"].append(
+                                        f"rag ingest failed: {shortname}/{fname} ({st})")
                         else:
                             report["ingest_stats"]["failed"] += 1
                             report["errors"].append(f"download failed: {shortname}/{fname}")
